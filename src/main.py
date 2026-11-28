@@ -93,11 +93,10 @@ def main():
     print("\nMATRIX SOLVER RESULTS")
     print("-" * 30)
 
-    for i, coefficient in enumerate(beta):
-
-        print(
-            f"Beta {i}: {coefficient:.6f}"
-        )
+    print(f"Intercept (Beta 0): {beta[0]:.6f}")
+    print(f"TV Coefficient (Beta 1): {beta[1]:.6f}")
+    print(f"Radio Coefficient (Beta 2): {beta[2]:.6f}")
+    print(f"Newspaper Coefficient (Beta 3): {beta[3]:.6f}")
 
     # --------------------------------------------------
     # 8. REGRESSION MODEL

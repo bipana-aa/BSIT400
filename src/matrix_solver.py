@@ -7,9 +7,9 @@ to solve the normal equations:
     A * beta = B
 
 where:
-    A = X^T X
-    B = X^T Y
-    beta = regression coefficients
+    A = X^T X (X - design matrix contatin the intercept and advertising budegt)
+    B = X^T Y (X^T - transpose of X.. Y - sales data (actual one ehe))
+    beta = regression coefficients (unkown)
 """
 
 
