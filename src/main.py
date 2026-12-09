@@ -1,3 +1,4 @@
+
 """
 BSIT 400 - Numerical Methods
 Advertising Sales Prediction
@@ -40,6 +41,12 @@ from validation import (
 
 from root_finder import find_tv_budget_for_target
 
+# Import visualization functions
+from visualization import (
+    create_correlation_heatmap,
+    create_advertising_scatterplots
+)
+
 
 def main():
 
@@ -48,46 +55,32 @@ def main():
     print("BSIT 400 - NUMERICAL METHODS")
     print("=" * 50)
 
-    # --------------------------------------------------
     # 1. LOAD DATA
-    # --------------------------------------------------
-
     data = load_dataset()
 
-    # --------------------------------------------------
     # 2. VALIDATE DATA
-    # --------------------------------------------------
-
     validate_dataset(data)
 
-    # --------------------------------------------------
-    # 3. DISPLAY STATISTICS
-    # --------------------------------------------------
+    # 3. CREATE VISUALIZATIONS
+    print("\nCREATING VISUALIZATIONS")
+    print("-" * 30)
 
+    create_correlation_heatmap(data)
+    create_advertising_scatterplots(data)
+
+    # 4. DISPLAY STATISTICS
     display_statistics(data)
 
-    # --------------------------------------------------
-    # 4. PREPARE REGRESSION DATA
-    # --------------------------------------------------
-
+    # 5. PREPARE REGRESSION DATA
     X, Y = prepare_regression_data(data)
 
-    # --------------------------------------------------
-    # 5. FORM NORMAL EQUATIONS
-    # --------------------------------------------------
-
+    # 6. FORM NORMAL EQUATIONS
     A, B = calculate_normal_equations(X, Y)
 
-    # --------------------------------------------------
-    # 6. SAVE MATRICES
-    # --------------------------------------------------
-
+    # 7. SAVE MATRICES
     save_matrices(X, Y, A, B)
 
-    # --------------------------------------------------
-    # 7. MATRIX SOLVER
-    # --------------------------------------------------
-
+    # 8. MATRIX SOLVER
     beta = solve_normal_equations(A, B)
 
     print("\nMATRIX SOLVER RESULTS")
@@ -98,10 +91,7 @@ def main():
     print(f"Radio Coefficient (Beta 2): {beta[2]:.6f}")
     print(f"Newspaper Coefficient (Beta 3): {beta[3]:.6f}")
 
-    # --------------------------------------------------
-    # 8. REGRESSION MODEL
-    # --------------------------------------------------
-
+    # 9. REGRESSION MODEL
     predictions = predict_sales(X, beta)
 
     residuals = calculate_residuals(
@@ -126,37 +116,14 @@ def main():
         f" + ({beta[3]:.6f})Newspaper"
     )
 
-    print(
-        f"\nSum of Squared Errors (SSE): {SSE:.6f}"
-    )
+    print(f"\nSum of Squared Errors (SSE): {SSE:.6f}")
+    print(f"R-squared: {R2:.6f}")
 
-    print(
-        f"R-squared: {R2:.6f}"
-    )
-
-    # --------------------------------------------------
-    # 9. ERROR ANALYSIS
-    # --------------------------------------------------
-
-    MAE = calculate_mae(
-        Y,
-        predictions
-    )
-
-    MSE = calculate_mse(
-        Y,
-        predictions
-    )
-
-    RMSE = calculate_rmse(
-        Y,
-        predictions
-    )
-
-    MAX_ERROR = calculate_max_error(
-        Y,
-        predictions
-    )
+    # 10. ERROR ANALYSIS
+    MAE = calculate_mae(Y, predictions)
+    MSE = calculate_mse(Y, predictions)
+    RMSE = calculate_rmse(Y, predictions)
+    MAX_ERROR = calculate_max_error(Y, predictions)
 
     print("\nERROR ANALYSIS")
     print("-" * 30)
@@ -166,26 +133,14 @@ def main():
     print(f"RMSE: {RMSE:.6f}")
     print(f"Maximum Error: {MAX_ERROR:.6f}")
 
-    # --------------------------------------------------
-    # 10. PREDICTED-OBSERVED PLOT
-    # --------------------------------------------------
+    # 11. PREDICTED VS OBSERVED PLOT
+    plot_path = create_po_plot(Y, predictions)
 
-    plot_path = create_po_plot(
-        Y,
-        predictions
-    )
-
-    print("\nPO PLOT")
+    print("\nPREDICTED VS OBSERVED PLOT")
     print("-" * 30)
+    print(f"Plot saved to: {plot_path}")
 
-    print(
-        f"Plot saved to: {plot_path}"
-    )
-
-    # --------------------------------------------------
-    # 11. ROOT FINDER
-    # --------------------------------------------------
-
+    # 12. ROOT FINDER
     target_sales = 20.0
 
     average_radio = data[
@@ -206,29 +161,11 @@ def main():
     print("\nROOT FINDER")
     print("-" * 30)
 
-    print(
-        f"Target sales: ${target_sales:.2f}"
-    )
-
-    print(
-        f"Average Radio budget: "
-        f"${average_radio:.2f}"
-    )
-
-    print(
-        f"Average Newspaper budget: "
-        f"${average_newspaper:.2f}"
-    )
-
-    print(
-        f"Required TV budget: "
-        f"${tv_budget:.6f}"
-    )
-
-    print(
-        f"Bisection iterations: "
-        f"{iterations}"
-    )
+    print(f"Target sales: ${target_sales:.2f}")
+    print(f"Average Radio budget: ${average_radio:.2f}")
+    print(f"Average Newspaper budget: ${average_newspaper:.2f}")
+    print(f"Required TV budget: ${tv_budget:.6f}")
+    print(f"Bisection iterations: {iterations}")
 
     print("\n" + "=" * 50)
     print("PROJECT EXECUTION COMPLETED")
