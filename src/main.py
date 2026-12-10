@@ -41,6 +41,19 @@ from validation import (
 
 from root_finder import find_tv_budget_for_target
 
+from interpolation import (
+    get_sample_points,
+    lagrange_interpolation,
+    plot_lagrange_interpolation
+)
+
+from error_propagation import (
+    propagate_regression_error,
+    relative_error_percent,
+    numerical_propagate_1d,
+    plot_error_propagation
+)
+
 # Import visualization functions
 from visualization import (
     create_correlation_heatmap,
@@ -166,6 +179,72 @@ def main():
     print(f"Average Newspaper budget: ${average_newspaper:.2f}")
     print(f"Required TV budget: ${tv_budget:.6f}")
     print(f"Bisection iterations: {iterations}")
+
+    # 13. LAGRANGE INTERPOLATION
+    sample_tv, sample_sales = get_sample_points(data, num_points=4)
+    test_tv = 150.0
+    interpolated_sales = lagrange_interpolation(sample_tv, sample_sales, test_tv)
+
+    reg_sales_at_test = (
+        beta[0]
+        + beta[1] * test_tv
+        + beta[2] * average_radio
+        + beta[3] * average_newspaper
+    )
+
+    print("\nLAGRANGE INTERPOLATION")
+    print("-" * 30)
+    print("Sample TV budgets ($):", np.round(sample_tv, 2))
+    print("Sample Sales ($):     ", np.round(sample_sales, 2))
+    print(f"Estimated Sales at TV=${test_tv:.2f} (Lagrange):   ${interpolated_sales:.6f}")
+    print(f"Estimated Sales at TV=${test_tv:.2f} (Regression): ${reg_sales_at_test:.6f}")
+
+    interp_plot_path = plot_lagrange_interpolation(
+        sample_tv,
+        sample_sales,
+        test_tv,
+        interpolated_sales,
+        all_x=data["TV Ad Budget ($)"],
+        all_y=data["Sales ($)"]
+    )
+    print(f"Plot saved to: {interp_plot_path}")
+
+    # 14. ERROR PROPAGATION
+    # assume 5% uncertainty in each advertising budget
+    delta_tv = 0.05 * test_tv
+    delta_radio = 0.05 * average_radio
+    delta_newspaper = 0.05 * average_newspaper
+
+    max_prop_err, rms_prop_err, channel_errs = propagate_regression_error(
+        beta,
+        [delta_tv, delta_radio, delta_newspaper]
+    )
+    rel_err_pct = relative_error_percent(reg_sales_at_test, rms_prop_err)
+
+    lagrange_err, lagrange_slope = numerical_propagate_1d(
+        lambda tv: lagrange_interpolation(sample_tv, sample_sales, tv),
+        test_tv,
+        delta_tv
+    )
+
+    print("\nERROR PROPAGATION (5% Budget Uncertainty)")
+    print("-" * 30)
+    print(f"Input uncertainties -> TV: ±${delta_tv:.2f}, Radio: ±${delta_radio:.2f}, Newspaper: ±${delta_newspaper:.2f}")
+    print(f"Regression channel contributions -> TV: ±${channel_errs[0]:.6f}, Radio: ±${channel_errs[1]:.6f}, Newspaper: ±${channel_errs[2]:.6f}")
+    print(f"Regression worst-case error bound: ±${max_prop_err:.6f}")
+    print(f"Regression RMS propagated error:   ±${rms_prop_err:.6f} ({rel_err_pct:.2f}%)")
+    print(f"Lagrange propagated error (TV ±${delta_tv:.2f}): ±${lagrange_err:.6f} (slope: {lagrange_slope:.6f})")
+
+    err_plot_path = plot_error_propagation(
+        beta,
+        average_radio,
+        average_newspaper,
+        channel_errs,
+        rms_prop_err,
+        max_prop_err,
+        uncertainty_pct=0.05
+    )
+    print(f"Plot saved to: {err_plot_path}")
 
     print("\n" + "=" * 50)
     print("PROJECT EXECUTION COMPLETED")
