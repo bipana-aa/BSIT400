@@ -4,8 +4,11 @@ Calculates how input budget uncertainties affect predicted sales.
 """
 
 import os
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 
 def propagate_regression_error(beta, uncertainties):
@@ -71,10 +74,16 @@ def plot_error_propagation(
     rms_error,
     max_error,
     uncertainty_pct=0.05,
-    output_path="outputs/error_propagation.png"
+    output_path=None,
+    show_plot=True,
+    save_plot=True,
+    return_fig=False
 ):
     """Plot per-channel error contributions and the sales uncertainty band."""
-    os.makedirs(os.path.dirname(output_path) or "outputs", exist_ok=True)
+    if output_path is None:
+        output_path = PROJECT_DIR / "outputs" / "error_propagation.png"
+    else:
+        output_path = Path(output_path)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
@@ -89,11 +98,13 @@ def plot_error_propagation(
     ]
     colors = ["steelblue", "teal", "gray", "darkorange", "crimson"]
 
+    top = max(values) * 1.18 if max(values) > 0 else 1.0
+
     bars = ax1.bar(labels, values, color=colors, alpha=0.85)
     for bar, val in zip(bars, values):
         ax1.text(
             bar.get_x() + bar.get_width() / 2,
-            val + 0.015,
+            val + top * 0.02,
             f"{val:.3f}",
             ha="center",
             va="bottom",
@@ -102,7 +113,7 @@ def plot_error_propagation(
 
     ax1.set_ylabel("Sales Uncertainty (± $)")
     ax1.set_title(f"Error Breakdown ({int(uncertainty_pct * 100)}% Input Uncertainty)")
-    ax1.set_ylim(0, max(values) * 1.18)
+    ax1.set_ylim(0, top)
     ax1.grid(True, axis="y", alpha=0.3)
 
     # right chart: how uncertainty band grows across TV budgets
@@ -154,11 +165,20 @@ def plot_error_propagation(
     ax2.legend()
 
     plt.tight_layout()
-    plt.savefig(output_path, dpi=300)
-    plt.show()
-    plt.close()
 
-    return output_path
+    if save_plot:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        plt.savefig(output_path, dpi=300)
+
+    if show_plot:
+        plt.show()
+
+    if return_fig:
+        return fig
+
+    plt.close(fig)
+
+    return str(output_path)
 
 
 if __name__ == "__main__":

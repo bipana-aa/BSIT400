@@ -18,6 +18,9 @@ The matrix solver will be implemented separately.
 import pandas as pd
 import numpy as np
 import os
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 
 # --------------------------------------------------
@@ -26,10 +29,10 @@ import os
 
 def load_dataset():
 
-    file_path = os.path.join(
-        "data",
-        "Advertising Budget and Sales.csv"
-    )
+    file_path = PROJECT_DIR / "data" / "Advertising Budget and Sales.csv"
+
+    if not file_path.exists():
+        raise FileNotFoundError(f"Dataset not found at: {file_path}")
 
     data = pd.read_csv(file_path)
 
@@ -203,13 +206,16 @@ def calculate_normal_equations(X, Y):
 
 def save_matrices(X, Y, A, B):
 
-    os.makedirs("outputs", exist_ok=True)
+    output_dir = PROJECT_DIR / "outputs"
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     # Save the matrices in a NumPy file.
     # Person 2 can load these arrays directly.
 
+    output_file = output_dir / "regression_matrices.npz"
+
     np.savez(
-        "outputs/regression_matrices.npz",
+        output_file,
         X=X,
         Y=Y,
         A=A,
@@ -217,7 +223,7 @@ def save_matrices(X, Y, A, B):
     )
 
     print("\nMatrices saved successfully.")
-    print("File: outputs/regression_matrices.npz")
+    print(f"File: {output_file}")
 
 
 # --------------------------------------------------

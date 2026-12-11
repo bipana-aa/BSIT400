@@ -5,6 +5,9 @@ Validation and Error Analysis Module
 import numpy as np
 import matplotlib.pyplot as plt
 import os
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 
 def calculate_mae(Y, predictions):
@@ -51,9 +54,7 @@ def calculate_r_squared(Y, predictions):
     return 1 - residual_sum / total_sum
 
 
-def create_po_plot(Y, predictions):
-
-    os.makedirs("outputs", exist_ok=True)
+def create_po_plot(Y, predictions, save_plot=True, return_fig=False):
 
     Y = np.asarray(Y, dtype=float)
     predictions = np.asarray(predictions, dtype=float)
@@ -61,7 +62,7 @@ def create_po_plot(Y, predictions):
     minimum = min(Y.min(), predictions.min())
     maximum = max(Y.max(), predictions.max())
 
-    plt.figure(figsize=(8, 6))
+    fig = plt.figure(figsize=(8, 6))
 
     plt.scatter(Y, predictions, alpha=0.7)
 
@@ -79,13 +80,18 @@ def create_po_plot(Y, predictions):
 
     plt.tight_layout()
 
-    file_path = "outputs/predicted_vs_observed.png"
+    file_path = PROJECT_DIR / "outputs" / "predicted_vs_observed.png"
 
-    plt.savefig(file_path, dpi=300)
+    if save_plot:
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        plt.savefig(file_path, dpi=300)
 
-    plt.close()
+    if return_fig:
+        return fig
 
-    return file_path
+    plt.close(fig)
+
+    return str(file_path)
 
 
 def validation_summary(Y, predictions):

@@ -4,8 +4,11 @@ Estimates sales from a small set of sample (budget, sales) points.
 """
 
 import os
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 
 def lagrange_interpolation(x_points, y_points, x_target):
@@ -65,10 +68,16 @@ def plot_lagrange_interpolation(
     y_target,
     all_x=None,
     all_y=None,
-    output_path="outputs/lagrange_interpolation.png"
+    output_path=None,
+    show_plot=True,
+    save_plot=True,
+    return_fig=False
 ):
     """Plot the Lagrange polynomial curve, sample nodes, and estimated point."""
-    os.makedirs(os.path.dirname(output_path) or "outputs", exist_ok=True)
+    if output_path is None:
+        output_path = PROJECT_DIR / "outputs" / "lagrange_interpolation.png"
+    else:
+        output_path = Path(output_path)
 
     x_pts = np.asarray(x_points, dtype=float)
     y_pts = np.asarray(y_points, dtype=float)
@@ -77,7 +86,7 @@ def plot_lagrange_interpolation(
     x_curve = np.linspace(x_pts.min(), x_pts.max(), 200)
     y_curve = [lagrange_interpolation(x_pts, y_pts, val) for val in x_curve]
 
-    plt.figure(figsize=(8, 5))
+    fig = plt.figure(figsize=(8, 5))
 
     if all_x is not None and all_y is not None:
         plt.scatter(all_x, all_y, alpha=0.35, s=20, label="Actual Data")
@@ -100,11 +109,20 @@ def plot_lagrange_interpolation(
     plt.grid(True, alpha=0.3)
     plt.legend()
     plt.tight_layout()
-    plt.savefig(output_path, dpi=300)
-    plt.show()
-    plt.close()
 
-    return output_path
+    if save_plot:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        plt.savefig(output_path, dpi=300)
+
+    if show_plot:
+        plt.show()
+
+    if return_fig:
+        return fig
+
+    plt.close(fig)
+
+    return str(output_path)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = PROJECT_DIR / "outputs"
 
 
-def create_correlation_heatmap(df):
+def create_correlation_heatmap(df, show_plot=True, save_plot=True, return_fig=False):
     """
     Create a heatmap showing correlations between
     advertising budgets and sales.
@@ -30,11 +30,8 @@ def create_correlation_heatmap(df):
     # Calculate the correlation matrix
     correlation = data.corr()
 
-    # Create outputs folder if it does not exist
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
     # Draw the heatmap
-    plt.figure(figsize=(9, 7))
+    fig = plt.figure(figsize=(9, 7))
 
     sns.heatmap(
         correlation,
@@ -49,18 +46,24 @@ def create_correlation_heatmap(df):
     plt.title("Correlation Heatmap: Advertising Budget and Sales")
     plt.tight_layout()
 
-    # Save the graph
-    plt.savefig(OUTPUT_DIR / "correlation_heatmap.png", dpi=300)
+    if save_plot:
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        plt.savefig(OUTPUT_DIR / "correlation_heatmap.png", dpi=300)
 
-    plt.show()
-    plt.close()
+    if show_plot:
+        plt.show()
+
+    if return_fig:
+        return fig
+
+    plt.close(fig)
 
     print("\nCORRELATION MATRIX")
     print("------------------")
     print(correlation)
 
 
-def create_advertising_scatterplots(df):
+def create_advertising_scatterplots(df, show_plot=True, save_plot=True, return_fig=False):
     """
     Create scatter plots showing the relationship
     between each advertising channel and sales.
@@ -72,11 +75,14 @@ def create_advertising_scatterplots(df):
         "Newspaper Ad Budget ($)"
     ]
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    if save_plot:
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    figs = {}
 
     for channel in channels:
 
-        plt.figure(figsize=(8, 5))
+        fig = plt.figure(figsize=(8, 5))
 
         # Plot data points and a linear trend line
         sns.regplot(
@@ -97,9 +103,17 @@ def create_advertising_scatterplots(df):
         # Create a filename for each graph
         filename = channel.split()[0].lower() + "_vs_sales.png"
 
-        plt.savefig(OUTPUT_DIR / filename, dpi=300)
+        if save_plot:
+            plt.savefig(OUTPUT_DIR / filename, dpi=300)
+            print(f"Saved: {filename}")
 
-        plt.show()
-        plt.close()
+        if show_plot:
+            plt.show()
 
-        print(f"Saved: {filename}")
+        if return_fig:
+            figs[channel] = fig
+        else:
+            plt.close(fig)
+
+    if return_fig:
+        return figs
